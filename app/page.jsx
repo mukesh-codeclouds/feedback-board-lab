@@ -2,8 +2,7 @@
 
 import { useState, useEffect } from 'react';
 
-// FLAW #4: Authorization decided entirely on the client — anyone can flip this to true
-const isAdmin = true;
+const ADMIN_KEY = process.env.NEXT_PUBLIC_ADMIN_KEY;
 
 export default function FeedbackPage() {
   const [feedbackList, setFeedbackList] = useState([]);
@@ -37,11 +36,13 @@ export default function FeedbackPage() {
   }
 
   async function handleDelete(id) {
-    // FLAW #4: Sends isAdmin from client; server trusts it without real auth
     await fetch('/api/feedback', {
       method: 'DELETE',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ id, isAdmin }),
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${ADMIN_KEY}`,
+      },
+      body: JSON.stringify({ id }),
     });
     loadFeedback();
   }
@@ -88,7 +89,7 @@ export default function FeedbackPage() {
               {item.createdAt}
             </span>
             <p>{item.text}</p>
-            {isAdmin && (
+            {ADMIN_KEY && (
               <button
                 onClick={() => handleDelete(item.id)}
                 style={{ background: '#c00', color: '#fff', border: 'none', padding: '0.25rem 0.75rem', cursor: 'pointer', borderRadius: '3px' }}
