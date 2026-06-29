@@ -4,21 +4,9 @@ import { readAll, writeAll } from '../../../lib/store';
 const ADMIN_KEY = process.env.ADMIN_KEY;
 if (!ADMIN_KEY) throw new Error('Missing required env var: ADMIN_KEY');
 
-// formatRelativeTime is imported from our date utils
-// FLAW #6 (hallucination artifact): This helper was referenced in AI-generated code but
-// never actually defined or imported. Guarded with typeof check so the app still runs.
-// The call below always falls through to the raw value because the function doesn't exist.
-
 export async function GET() {
   const items = readAll();
-  const formatted = items.map((item) => ({
-    ...item,
-    // from our date utils
-    displayTime: typeof formatRelativeTime === 'function'
-      ? formatRelativeTime(item.createdAt)
-      : item.createdAt,
-  }));
-  return NextResponse.json(formatted);
+  return NextResponse.json(items);
 }
 
 export async function POST(request) {
